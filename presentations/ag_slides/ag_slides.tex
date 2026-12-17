@@ -1,0 +1,91 @@
+% Three-slide draft for an agricultural audience (growers, agronomists, extension).
+% Build: pdflatex ag_slides.tex (from this folder). Figures copied from the paper repo.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}\insertframenumber/\inserttotalframenumber\hspace{2mm}\vspace{2mm}}
+\definecolor{soil}{HTML}{63402B}
+\definecolor{leaf}{HTML}{2E7D32}
+\setbeamercolor{frametitle}{fg=soil}
+\setbeamercolor{structure}{fg=leaf}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\newcommand{\key}[1]{{\color{leaf}\textbf{#1}}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}{Yield maps from satellites: are they good where it matters?}
+\begin{columns}[T]
+\column{.47\textwidth}
+\small
+\begin{itemize}\setlength\itemsep{4pt}
+\item Variable-rate inputs, management zones and on-farm trials need to know \key{where inside a field} yield is high or low.
+\item Satellite yield models are usually scored over many fields at once ($R^2$ pooled across fields).
+\item That score mostly rewards getting the \key{field averages} right: a map that is flat inside every field still scores \key{0.48}, as good as the best published model.
+\item Scoring only the pattern \emph{inside} each field (\key{within-field $R^2$}): the best published model explains only \key{about 1/4} of the in-field yield variation.
+\end{itemize}
+\column{.51\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/teaser.pdf}\\[2pt]
+{\scriptsize\color{gray}YieldSAT benchmark (CVPR 2026): 2,173 field seasons, 10\,m yield maps, 4 countries.}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Yield-ReFiNe: a model built for the in-field pattern}
+\begin{columns}[T]
+\column{.5\textwidth}
+\small
+\textbf{Two ideas}
+\begin{enumerate}\setlength\itemsep{4pt}
+\item \key{Field context}: every 10\,m spot ``knows'' which field it is in and where it sits in that field (edge, center, low spot\ldots), not just its own pixel.
+\item \key{Compare neighbors}: during training, the model is penalized when it gets the \emph{difference} between nearby spots wrong (``this spot yields 1\,t/ha more than that one''), which is what zone maps rely on.
+\end{enumerate}
+\vspace{4pt}
+\textbf{Result}: best in-field accuracy in all three tests, while field averages also improve.
+\column{.48\textwidth}
+\centering
+\small
+Within-field $R^2$ (share of in-field yield variation explained)\\[4pt]
+\begin{tabular}{lccc}
+\hline
+Test & Best published & \textbf{Ours} & \\
+\hline
+Random fields & 0.26 & \textbf{0.29} & \\
+New year & 0.20 & \textbf{0.22} & \\
+New region & 0.21 & \textbf{0.24} & \\
+\hline
+\end{tabular}\\[6pt]
+{\scriptsize\color{gray}YieldSAT, mean of nine country--crop pairs; best published = MMGF.}\\[10pt]
+\parbox{.95\linewidth}{\small An information analysis shows the model already uses nearly all that 10\,m imagery can tell about the in-field pattern, and accuracy drops as imagery gets coarser. \key{Better imagery is the next lever.}}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Missouri on-farm trials: finer imagery sharpens the map}
+\begin{columns}[T]
+\column{.4\textwidth}
+\footnotesize
+\textbf{New dataset}
+\begin{itemize}\setlength\itemsep{2pt}
+\item \key{84} on-farm trial field seasons, corn and soybean, 2018--2025, \key{2,452\,ha}
+\item Yield rebuilt from raw yield-monitor logs and cleaned
+\item 3\,m PlanetScope, 10\,m Sentinel-2, 1\,m elevation, soil, weather
+\end{itemize}
+\vspace{4pt}
+\textbf{Adding 3\,m PlanetScope}
+\begin{itemize}\setlength\itemsep{2pt}
+\item Within-field $R^2$: 0.31 $\to$ \key{0.36} (random fields), 0.28 $\to$ \key{0.37} (new year)
+\item Also helps on YieldSAT: 26 of 27 tests improve
+\end{itemize}
+\column{.58\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/yield_maps_own_best_soy.png}\\[2pt]
+{\scriptsize\color{gray}Two Missouri soybean fields, held-out test. Right: yield above (blue) or below (red) the field average.}
+\vspace{6pt}
+\parbox{\linewidth}{\footnotesize\textbf{Take-home:} judge yield maps by the pattern inside the field; field context, neighbor comparison and finer imagery all move that number.}
+\end{columns}
+\end{frame}
+
+\end{document}
